@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Radar — pre-token protocols ranked by implied value</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <p class="eyebrow">Token launch radar &middot; snapshot <span id="asof">—</span></p>
+    <h1>Token Radar</h1>
+    <p class="lede">Every protocol in the snapshot that records no token yet, ranked by what its token
+    would be worth if the protocol's record stayed as it is. Protocols whose token already trades
+    are set aside on the Live tab, at the market's own values — never mixed into the ranking.</p>
+    <dl class="stats" id="stats"></dl>
+  </div>
+</header>
+<main class="wrap">
+  <section class="card model" id="model">
+    <h2>How a row is valued — model radar-2</h2>
+    <p>Implied value = TVL &times; 0.25 &times; growth &times; maturity &times; chains. TVL is the size,
+    so a quarter of it is the token's base claim. Growth is the seven-day TVL change, clamped to
+    &minus;60%…+120%, with a one-week spike above +60% discounted by three quarters, because one week
+    of inflows is weak evidence. Maturity is 0.6 + age/3y &times; 0.4, so a protocol that has run for
+    years with no token counts more than a month-old one. Chains is 1 + 0.015 per chain, up to ten:
+    a protocol live on many chains reaches more future holders. Nothing is special-cased by name;
+    the same arithmetic scores every row, and the detail view recomputes it in front of you.</p>
+    <p class="fine">An implied value is this entry's own claim from the snapshot's figures. It does not
+    predict whether or when a token is issued, or what it would trade at.</p>
+  </section>
+
+  <section class="card controls" aria-label="Board controls">
+    <div class="tabs" role="tablist">
+      <button type="button" id="tab-pre" role="tab" aria-selected="true">Pre-token board</button>
+      <button type="button" id="tab-live" role="tab" aria-selected="false">Live tokens</button>
+    </div>
+    <div class="filters">
+      <label>Search <input id="q" type="search" placeholder="name or slug…" autocomplete="off"></label>
+      <label>Category <select id="category"><option value="all">All categories</option></select></label>
+      <label>Chain <select id="chain"><option value="all">All chains</option></select></label>
+      <label>Sort <select id="sort">
+        <option value="implied">Implied value</option>
+        <option value="tvl">TVL</option>
+        <option value="growth">7-day growth</option>
+        <option value="age">Age</option>
+      </select></label>
+      <label class="check"><input id="watchonly" type="checkbox"> Watchlist only</label>
+    </div>
+    <p class="count" id="count"></p>
+  </section>
+
+  <section class="card" id="board-card">
+    <div class="tablewrap">
+      <table id="board">
+        <thead><tr>
+          <th data-k="rank">#</th><th data-k="name">Protocol</th><th data-k="category">Category</th>
+          <th data-k="chains">Chains</th><th data-k="tvl" class="num">TVL</th>
+          <th data-k="growth" class="num">7d</th><th data-k="age" class="num">Age</th>
+          <th data-k="implied" class="num">Implied value</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="hint">Click a row for its detail view and farm plan. The board shows the first 100 rows;
+    narrow it with search or a filter to see the rest.</p>
+  </section>
+
+  <section class="card detail" id="detail" hidden>
+    <div class="detail-head">
+      <div><h2 id="d-name">—</h2><p id="d-sub">—</p></div>
+      <button type="button" id="d-close">Close ✕</button>
+    </div>
+    <div class="detail-grid">
+      <div>
+        <h3>Model breakdown</h3>
+        <dl class="breakdown" id="d-model"></dl>
+        <p class="check" id="d-check"></p>
+      </div>
+      <div>
+        <h3>Farm plan — six steps</h3>
+        <ol class="steps" id="d-steps"></ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="card live" id="live" hidden>
+    <h2>Live tokens — already trading, not ranked</h2>
+    <p>These protocols record a token, so the market has already priced them. They are shown at
+    their market caps for comparison, and never enter the pre-token board.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Protocol</th><th>Category</th><th class="num">TVL</th><th class="num">Market cap</th><th class="num">7d</th></tr></thead>
+        <tbody id="live-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="fine">
+    <p>Source: <span id="source">—</span> &middot; Floor: <span id="floor">—</span> &middot;
+    Built from the sealed snapshot only — no network, no prices beyond it.</p>
+  </footer>
+</main>
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
